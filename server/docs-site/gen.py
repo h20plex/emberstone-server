@@ -1,6 +1,6 @@
 # Builds api.json for the docs page from the PHP layer: every class plugins can use, with its public methods.
 import os, re, json, sys
-ROOT = os.path.expanduser('~/tools/ninecraft/server/php/src/pocketmine')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'php', 'src', 'pocketmine')
 FIRED = set('''PlayerPreLoginEvent PlayerLoginEvent PlayerJoinEvent PlayerQuitEvent PlayerChatEvent PlayerCommandPreprocessEvent
 PlayerInteractEvent PlayerMoveEvent PlayerDeathEvent PlayerRespawnEvent PlayerDropItemEvent PlayerItemHeldEvent PlayerGameModeChangeEvent
 BlockBreakEvent BlockPlaceEvent BlockUpdateEvent SignChangeEvent EntityDamageEvent EntityDamageByEntityEvent EntityRegainHealthEvent

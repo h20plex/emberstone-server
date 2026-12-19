@@ -379,7 +379,7 @@ end
 
 ## Example plugins
 
-`~/tools/ninecraft/test-plugins` has the ones used to test all of this:
+These plugins were used to test all of this (they are not included in the download):
 
 - `LuaBank`: plugin.yml, config, commands, permissions, and an API for other plugins.
 - `LuaShop`: sign shop using LuaBank.

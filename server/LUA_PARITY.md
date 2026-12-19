@@ -4,8 +4,8 @@ Lua is a second language for writing plugins. It is not a way to call
 PocketMine. Lua plugins run directly on the server and should be able to do
 everything a PocketMine (API 1.x) plugin can. This list was what was missing
 on 2026-12-13; all of it was built and tested in game the same day with the
-test plugins in ~/tools/ninecraft/test-plugins (LuaBank, LuaShop, LuaWorlds,
-luaparity.lua). The API is in LUA_PLUGINS.md.
+test plugins LuaBank, LuaShop, LuaWorlds and
+luaparity.lua. The API is in LUA_PLUGINS.md.
 
 ## 1. Plugin basics
 - [x] plugin.yml in a folder plugin (name, version, author, description, depend, softdepend, loadbefore, commands, permissions)

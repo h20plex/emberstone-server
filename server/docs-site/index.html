@@ -178,7 +178,7 @@ bin/php                           PHP that runs PocketMine plugins</code></pre><
     <div class="card"><h4>And more</h4><p>Festival (our feature checklist), zlib (Gailly and Adler), stb (Sean Barrett), and every plugin author we tested with.</p></div>
    </div>
   </section>
-  <footer>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB.<br>Emberstone Server 1.0 · Minecraft PE 0.11.1 · Updated 13 December 2026. Example plugins: <code>~/tools/ninecraft/test-plugins</code>.</footer>
+  <footer>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB.<br>Emberstone Server 1.0 · Minecraft PE 0.11.1 · Updated 13 December 2026.</footer>
  </div>
 </main>
 <script>
@@ -317,7 +317,7 @@ end`,tag:'hills.lua'},
 {note:'A world remembers its generator (`worlds/<name>/generator.txt`), so the plugin must be there when the world loads again.'},
 {h:'Not tested in game yet',lead:'Written and expected to work, but not yet tried with a player.'},
 {t:[['`entity_interact` with `"tap"`','the 0.11.1 game sends nothing when a player taps another player, so it may never fire. `"attack"` works'],['`world_unload` event','written, not tried'],['`notop` permission default','written, not tried'],['/help for a non-op','showing a Lua command they were given the permission for'],['"Your home bed was missing"','the message after a bed was broken']],cols:['What','Note']},
-{h:'Example plugins',lead:'The plugins used to test all of this are in `~/tools/ninecraft/test-plugins`.'},
+{h:'Example plugins',lead:'The plugins used to test all of this (not included in the download):'},
 {t:[['`LuaBank`','plugin.yml, config, commands, permissions, and an API for other plugins'],['`LuaShop`','sign shop using LuaBank'],['`LuaWorlds`','world generator'],['`luaparity.lua`','`/lp <test>` for each player, world and server function']],cols:['Plugin','Shows']}
 ]);
 
