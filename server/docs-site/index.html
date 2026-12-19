@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberstone plugin API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5ef,#121611);--card:light-dark(#fff,#1b211a);--ink:light-dark(#18201a,#e6ecdf);--mute:light-dark(#5b665a,#9aa797);
+--line:light-dark(#dde3d6,#2b3329);--grass:#5c9e31;--grass2:#4a8526;--dirt:#7a5232;--dirt2:#5e3d23;--dia:light-dark(#0f8f8f,#4fd8d2);
+--code:light-dark(#eef2e8,#0d110c);--lua:#2f5fd0;--php:#7a5fc4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+h1,h2,.flow,.tabrow a,.big,code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--grass);color:#fff;padding-top:clamp(28px,5vw,56px);position:relative}
+header::after{content:"";display:block;height:28px;margin-top:28px;
+background:linear-gradient(90deg,var(--grass2) 0 12.5%,var(--grass) 12.5% 25%,var(--grass2) 25% 37.5%,var(--grass) 37.5% 50%,var(--grass2) 50% 62.5%,var(--grass) 62.5% 75%,var(--grass2) 75% 87.5%,var(--grass) 87.5%) 0 0/160px 14px repeat-x,var(--dirt);
+margin-left:calc(-1*max(5vw,16px));margin-right:calc(-1*max(5vw,16px))}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+h1{font:700 clamp(34px,6vw,52px)/1.05 "Pixelify Sans",system-ui,sans-serif;margin:0 0 12px}
+header p{margin:0;font-size:17px;max-width:34em;color:#eef8e6}
+.flow{display:flex;flex-direction:column;gap:10px}
+.flow div{background:var(--dirt);border-radius:6px;padding:10px 14px;box-shadow:inset 0 -4px 0 var(--dirt2);font-size:15px}
+.flow b{font-family:"Pixelify Sans",sans-serif;font-size:17px;display:block}
+.flow .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:none;box-shadow:none;padding:0}
+.flow .two div{margin:0}.l{background:var(--lua)!important;box-shadow:inset 0 -4px 0 #1f449c!important}.p{background:var(--php)!important;box-shadow:inset 0 -4px 0 #57409a!important}
+.arrow{text-align:center;background:none!important;box-shadow:none!important;padding:0!important;line-height:1;color:#dff0d0}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--dirt);box-shadow:0 2px 0 var(--dirt2)}
+.tabrow{display:flex;gap:4px;padding-top:8px;align-items:end;overflow-x:auto}.tabrow a{flex:none}
+.tabrow a{color:#f1e4d6;text-decoration:none;font:600 16px "Pixelify Sans",sans-serif;padding:10px clamp(10px,3vw,16px);border-radius:8px 8px 0 0;min-height:44px;display:flex;align-items:center}
+.tabrow a[aria-current]{background:var(--bg);color:var(--ink)}
+.tools{display:flex;gap:10px;align-items:center;padding-block:12px;flex-wrap:wrap}
+#q{flex:1 1 220px;font:16px Inter,sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+#q:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--dia);outline-offset:2px}
+.jump{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
+.jump a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 12px}
+main{padding-bottom:64px}
+section.v{display:none}section.v.on{display:block}
+h2{font:700 clamp(26px,4vw,34px)/1.1 "Pixelify Sans",sans-serif;margin:40px 0 8px}
+h3{font-size:19px;margin:28px 0 6px}
+p.lead{color:var(--mute);margin:0 0 14px;max-width:46em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}.card p{margin:0;color:var(--mute);font-size:15px}
+.big{font:700 34px/1 "Pixelify Sans",sans-serif;color:var(--dia);display:block;margin-bottom:6px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:10px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;background:var(--code);font-size:14px;color:var(--mute);font-weight:600}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{width:38%}
+code{font:14px/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+td:first-child code{background:none;padding:0;color:var(--dia);font-weight:600}
+.cb{position:relative;margin:12px 0}
+pre{background:#10150f;color:#dbe8d2;border-radius:10px;padding:16px;margin:0;overflow-x:auto;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;border-bottom:4px solid var(--dirt)}
+pre code{background:none;padding:0;color:inherit;overflow-wrap:normal}
+.cb button{position:absolute;top:8px;right:8px;font:600 13px Inter,sans-serif;background:var(--grass);color:#fff;border:0;border-radius:6px;padding:8px 12px;min-height:36px;cursor:pointer}
+.cb .tag{position:absolute;top:10px;left:14px;font-size:12px;color:#8fa48a}
+.cb pre{padding-top:36px}
+.note{border-left:4px solid var(--dia);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+.warn{border-color:#d08a20}
+.steps{display:grid;gap:10px;margin:14px 0;counter-reset:s}
+.steps div{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.steps div::before{counter-increment:s;content:counter(s);font:700 20px "Pixelify Sans",sans-serif;background:var(--grass);color:#fff;border-radius:6px;height:36px;display:grid;place-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips span{font:13px "JetBrains Mono",monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.chips span.on{border-color:var(--grass);color:var(--grass2);font-weight:600}
+:root[data-theme=dark] .chips span.on{color:#8fd35e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips span.on{color:#8fd35e}}
+.cmp{display:grid;gap:8px;margin:14px 0}
+.cmp div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:15px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.cmp div:first-child{background:none;border:0;font-weight:600;color:var(--mute);font-size:14px;padding-block:0}
+.cls{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:6px 0}
+.cls summary{cursor:pointer;padding:10px 14px;min-height:44px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.cls summary b{font:600 15px "JetBrains Mono",monospace;color:var(--dia)}
+.cls summary small{color:var(--mute);font-size:13px}
+.cls ul{list-style:none;margin:0;padding:4px 14px 12px;border-top:1px solid var(--line)}
+.cls li{font:13.5px/1.5 "JetBrains Mono",monospace;padding:3px 0;overflow-wrap:anywhere}
+.cls li i{font:12px Inter,sans-serif;font-style:normal;color:#b0701a;margin-left:6px}
+.fire{color:var(--grass2);font-weight:600}:root[data-theme=dark] .fire{color:#8fd35e}
+.nof{color:#b0701a}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+h4.ns{font:600 15px "JetBrains Mono",monospace;margin:22px 0 6px;color:var(--mute)}
+.empty{display:none;color:var(--mute);padding:20px 0}
+footer{color:var(--mute);font-size:14px;padding-block:24px;border-top:1px solid var(--line)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.flow{display:none}td:first-child{width:auto}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 12px}.stack td:first-child{padding-top:6px}.cmp div{grid-template-columns:1fr}.cmp div:first-child{display:none}.cmp div span:nth-child(2)::before{content:"Lua: ";font-weight:600}.cmp div span:nth-child(3)::before{content:"PHP: ";font-weight:600}.cmp div span:first-child{font-weight:600}}
+h1,h2,.flow,.tabrow a,.big,code,pre,.cls li,.cls summary b,.chips span{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+@media(max-width:600px){.stack td+td::before{content:attr(data-l) ": ";color:var(--mute);font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <h1>Emberstone plugin API</h1>
+   <p>Everything a plugin can do on Emberstone Server for Minecraft PE 0.11.1. Write plugins in Lua, run PocketMine (PHP) plugins, or both side by side.</p>
+  </div>
+  <div class="flow" aria-hidden="true">
+   <div class="two"><div class="l"><b>Lua plugin</b>plugins/*.lua</div><div class="p"><b>PocketMine plugin</b>PHP, API 1.x</div></div>
+   <div class="arrow">▼ events · commands · actions ▼</div>
+   <div><b>Emberstone Server</b>runs Mojang's real 0.11.1 game code</div>
+   <div class="arrow">▼</div>
+   <div><b>Players</b>phones, tablets, Ninecraft</div>
+  </div>
+ </div>
+</header>
+<nav class="tabs band" aria-label="Sections">
+ <div class="wrap">
+  <div class="tabrow">
+   <a href="#start" data-v="start">Start here</a>
+   <a href="#lua" data-v="lua">Lua API</a>
+   <a href="#php" data-v="php">PocketMine API</a>
+   <a href="#ref" data-v="ref">IDs &amp; packets</a>
+  </div>
+ </div>
+</nav>
+<main class="band">
+ <div class="wrap">
+  <div class="tools">
+   <input id="q" type="search" placeholder="Search this tab: teleport, chest, drops…" aria-label="Search this tab">
+  </div>
+  <div class="jump" id="jump"></div>
+  <p class="empty" id="empty">Nothing matches that search in this tab.</p>
+
+  <section class="v" id="v-start">
+   <h2>Pick a language, or use both</h2>
+   <p class="lead">Both kinds of plugin get the same powers. Lua is our own, simpler and built in. PocketMine support runs real plugins written for PocketMine-MP 1.4–1.5, unchanged.</p>
+   <div class="grid" id="stats"></div>
+   <div class="cmp" id="cmp"></div>
+
+   <h3>Choosing which plugins load</h3>
+   <p>The first-start setup asks. Change it later in <code>server.properties</code>:</p>
+   <div class="cb"><span class="tag">server.properties</span><pre><code>plugins=both      # both, lua, php or none</code></pre></div>
+
+   <h3>Where plugins go</h3>
+   <div class="cb"><span class="tag">server folder</span><pre><code>plugins/hello.lua                 Lua: one file
+plugins/Shop/main.lua             Lua: a folder with main.lua
+plugins/Shop/plugin.yml           Lua or PHP: main says which
+plugins/EconomyAPI/               PocketMine: plugin folder (src/, plugin.yml)
+plugins/EconomyAPI.phar           PocketMine: packed plugin
+bin/php                           PHP that runs PocketMine plugins</code></pre></div>
+
+   <h3>When both kinds are loaded</h3>
+   <div class="steps">
+    <div><span>An event happens in the game: a player breaks a block, chats, dies…</span></div>
+    <div><span>Lua plugins get it first, in priority order (lowest → monitor).</span></div>
+    <div><span>Then PocketMine plugins get it, with any Lua change already applied.</span></div>
+    <div><span>If both change the same thing, the PocketMine change wins. A cancel from either cancels it.</span></div>
+   </div>
+   <div class="note">Plugins can't crash the server. An error is logged with the plugin's file and line, and the plugin keeps going. A Lua handler stuck in a loop is stopped after about a second; a stuck PHP plugin is caught too (see <code>.engine/php.log</code>).</div>
+   <h3>Safety: please do your own due diligence</h3>
+   <p>We've done a lot to lower the risk: the game is checked against Mojang's signature when it's unpacked and on every start, Lua plugins run in a sandbox, PocketMine plugins run in their own process, and the server checks what players do instead of trusting their game. That lowers the chance of a problem; it can't remove it.</p>
+   <div class="note warn">Every server owner and player must check things for themselves: use a copy of the game you own, only install plugins you trust and have read, keep backups, and think before opening a server to the internet (0.11.1 has no accounts). Emberstone Server is provided as is, without warranty. The full list is in <code>SAFETY.md</code>.</div>
+   <div class="note warn">Lua and PocketMine plugins don't call each other. Each is its own world: a Lua plugin talks to other Lua plugins with <code>plugin.api</code>, and PHP plugins use <code>getPluginManager()</code> as usual.</div>
+  </section>
+
+  <section class="v" id="v-lua"></section>
+  <section class="v" id="v-php"></section>
+  <section class="v" id="v-ref"><p class="lead" id="refload">Loading the tables…</p></section>
+
+  <section class="credits">
+   <h2>Credits</h2>
+   <p class="lead">Emberstone Server is built on the work of many people. Thank you! Type <code>credits</code> on the server, or see <code>CREDITS.md</code> and <code>licenses/</code>.</p>
+   <div class="grid">
+    <div class="card"><h4>Mojang Studios / Microsoft</h4><p>Minecraft: Pocket Edition 0.11.1, the game itself. The server runs Mojang's real game code from the owner's own copy.</p></div>
+    <div class="card"><h4>MFDGaming and MCPI-Revival</h4><p>Ninecraft (MIT) and ancmp (Apache 2.0), which run the Android game on a computer.</p></div>
+    <div class="card"><h4>Lua.org, PUC-Rio</h4><p>Lua 5.4 (MIT), the language of Emberstone's own plugins.</p></div>
+    <div class="card"><h4>The PHP Group</h4><p>PHP (PHP License). This product includes PHP software, freely available from php.net.</p></div>
+    <div class="card"><h4>PocketMine-MP team</h4><p>The plugin API a whole community wrote plugins for. Emberstone provides a compatible API of its own and contains no PocketMine-MP code.</p></div>
+    <div class="card"><h4>And more</h4><p>Festival (our feature checklist), zlib (Gailly and Adler), stb (Sean Barrett), and every plugin author we tested with.</p></div>
+   </div>
+  </section>
+  <footer>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB.<br>Emberstone Server 1.0 · Minecraft PE 0.11.1 · Updated 13 December 2026. Example plugins: <code>~/tools/ninecraft/test-plugins</code>.</footer>
+ </div>
+</main>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let cid=0;
+const code=(c,tag)=>`<div class="cb">${tag?`<span class="tag">${esc(tag)}</span>`:''}<button type="button" data-c="${cid++}">Copy</button><pre><code>${esc(c)}</code></pre></div>`;
+const table=(rows,h=['Name','What it does'])=>`<div class="tw"><table class="${h.length>2?'stack':''}"><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${esc(h[i])}">${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const render=(id,parts)=>{document.getElementById('v-'+id).innerHTML=parts.map(p=>{
+ if(p.h)return `<h2 id="${id}-${slug(p.h)}" data-j="${esc(p.h)}">${esc(p.h)}</h2>${p.lead?`<p class="lead">${md(p.lead)}</p>`:''}`;
+ if(p.h3)return `<h3>${esc(p.h3)}</h3>`;
+ if(p.t)return table(p.t,p.cols);
+ if(p.code)return code(p.code,p.tag);
+ if(p.p)return `<p>${md(p.p)}</p>`;
+ if(p.raw)return p.raw;
+ if(p.note)return `<div class="note${p.warn?' warn':''}">${md(p.note)}</div>`;
+ if(p.chips)return `<div class="chips">${p.chips.map(c=>`<span class="${c[1]?'on':''}">${esc(c[0])}</span>`).join('')}</div>`;
+ return '';}).join('');};
+
+/* ---------- start tab ---------- */
+document.getElementById('stats').innerHTML=[
+ ['35','PocketMine plugins tested in game','32 fully working: EconomyAPI, SimpleAuth, PurePerms, MyPlot, TNTRun, CTF…'],
+ ['573','PocketMine classes','server, player, level, entity, block, item, event, packet, NBT'],
+ ['26','Lua events','with priorities, cancelling and changed values'],
+ ['39','Game packets','plugins can build and send, encoded like PocketMine 1.5']
+].map(s=>`<div class="card"><span class="big">${s[0]}</span><h4>${esc(s[1])}</h4><p>${esc(s[2])}</p></div>`).join('');
+document.getElementById('cmp').innerHTML=[['','Lua','PocketMine (PHP)'],
+ ['Best for','new plugins, quick ideas','existing PocketMine plugins'],
+ ['Needs','nothing: built in','PHP in bin/ (bundled)'],
+ ['Starts','instantly','a separate PHP process'],
+ ['Files','one .lua file or a folder','folder or .phar with plugin.yml'],
+ ['Limits','sandboxed: own folder only','full PHP']
+].map(r=>`<div>${r.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`).join('');
+
+/* ---------- Lua tab ---------- */
+render('lua',[
+{h:'Your first Lua plugin',lead:'Drop a file in `plugins/` and type `/reload`. The file runs when it loads; handlers run when things happen.'},
+{code:`-- plugins/hello.lua
+server.on("join", function(p)
+  p:msg("Welcome, " .. p.name .. "!")
+end)
+
+server.command("heal", { permission = "op", description = "heal yourself" }, function(p, args)
+  p:set_health(20)
+  p:msg("Healed")
+end)
+
+server.on("break", function(p, block)
+  if block.id == 7 then          -- bedrock
+    p:msg("Not that one")
+    return false                 -- cancels it
+  end
+end)`,tag:'plugins/hello.lua'},
+{note:'Sandbox: no `os.execute`, no `require`, and files only inside the plugin\'s own folder. `string`, `table`, `math`, `utf8`, `coroutine`, `os.time`, `os.clock`, `os.date` and `os.difftime` are there.'},
+{h:'Describing a plugin',lead:'A folder plugin can have a `plugin.yml` written as for PocketMine. A one-file plugin puts the same things in comment lines at its top.'},
+{code:`name: Shop
+version: 1.0
+main: main.lua
+author: you
+description: Sells things
+depend: [Bank]              # loaded after Bank; skipped if Bank is missing
+softdepend: [Chat]          # loaded after Chat if it's there
+loadbefore: [Other]
+commands:
+  buy:
+    description: Buy something
+    usage: "/buy <item>"
+    aliases: [purchase]
+    permission: shop.buy
+    permission-message: "You can't buy here"
+permissions:
+  shop:
+    default: op
+    children:
+      shop.buy:
+        default: true`,tag:'plugins/Shop/plugin.yml'},
+{code:`-- @name Shop
+-- @version 1.0
+-- @author you
+-- @depend Bank
+-- @softdepend Chat, Other`,tag:'one-file header'},
+{h3:'Starting and stopping'},
+{t:[['`on_enable()`','it is turned on. An error here turns it off again'],['`on_disable()`','it is turned off: server stop, `/reload`, or `plugin.disable()`'],['`on_command(sender, name, args, label)`','a plugin.yml command with no function of its own. `label` is what was typed (maybe an alias). Return `false` to show the usage']],cols:['Function','When it runs']},
+{h:'plugin',lead:'The plugin itself: its details, saved data and files in its data folder (`plugins/<name>/`).'},
+{t:[['`plugin.name`, `.version`, `.description`, `.authors`, `.website`','from plugin.yml or the header'],['`plugin.data`','a table saved for you (on stop, and every few minutes)'],['`plugin.api`','put functions here for other plugins; they get it with `server.plugin(name)`'],['`plugin.config`','config.yml from the data folder, as a table'],['`plugin.save_default_config()`','copies the shipped config.yml if there\'s none, then reads it'],['`plugin.save_config()` / `plugin.reload_config()`','writes `plugin.config` / reads it again'],['`plugin.read(file)` / `write(file, text)` / `append(file, text)`','files in the data folder; folders are made as needed'],['`plugin.read_yaml(file)` / `write_yaml(file, t)`','the same, as YAML'],['`plugin.read_json(file)` / `write_json(file, t [, pretty])`','the same, as JSON'],['`plugin.exists(file)`','`"file"`, `"folder"` or nil'],['`plugin.list([folder])` / `delete(file)` / `mkdir(folder)`','list, delete, make folders'],['`plugin.resource(file)` / `save_resource(file [, replace])`','files shipped in the plugin folder (`resources/` first)'],['`plugin.enabled()` / `plugin.disable()`','is it on? / turn it off']]},
+{note:'A path that leaves the data folder (`..`) is refused: the function returns nil and `"not allowed"`.'},
+{h:'server',lead:'The whole server: events, commands, players, worlds, timers, settings and lists.'},
+{t:[['`server.on(event, fn [, priority])`','listen to an event. Priority `"lowest"` … `"highest"` or `"monitor"`, or `{ priority = "high", ignore_cancelled = true }`'],['`server.command(name, [opts], fn)`','add `/name`; `fn(sender, args, argline)`'],['`server.players()` / `server.player(name)`','everyone online / one player (exact name or unique start)'],['`server.broadcast(text)`','message to everyone'],['`server.log(...)` / `print(...)`','to the server window, tagged with the plugin\'s name'],['`server.run(line)`','run a command as the console (next tick)'],['`server.worlds()` / `server.world([name])`','loaded worlds; no name gives the main world'],['`server.world_exists(name)`','is there a saved world by that name?'],['`server.load_world(name, [kind, seed, options])`','load a world; with `kind` ("normal", "flat", "void" or a generator) it is created if missing'],['`server.unload_world(name)`','players go to the main world; it is saved and closed'],['`server.generator(name, file)`','register a world generator'],['`server.time()` / `server.set_time(t)`','the main world\'s time'],['`server.setting(key)` / `server.set_setting(key, value)`','a server.properties setting. pvp, difficulty, white-list, spawn-protection, spawn-mobs/animals, force-gamemode and server-name apply at once'],['`server.after(sec, fn)` / `server.every(sec, fn)`','timers; return an id'],['`server.cancel(id)`','stop a timer'],['`server.plugin(name)`','another Lua plugin\'s `plugin.api`'],['`server.plugin_info(name)` / `server.plugins()`','`{ name, version, description, authors, website, enabled }`'],['`server.disable_plugin(name)`','turn a plugin off'],['`server.info()`','`{ name, port, max_players, version, world, white_list, pvp, difficulty }`'],['`server.commands()` / `server.permissions()`','the server\'s commands / every permission name'],['`server.add_permission(node, default, description, children)`','default `"op"`, `"true"`, `"false"` or `"notop"`'],['`server.item(name)` / `server.item_info(id [, aux])`','`id, aux` for "diamond" or "wool:14" / `{ id, aux, name, max_stack }`; `item_info` also takes a name or an item table. All ids are in the IDs tab'],['`server.ops()` / `is_op` / `op` / `deop`','ops; players need not be online'],['`server.whitelist()` / `is_whitelisted` / `whitelist_add` / `whitelist_remove`','white-list'],['`server.bans()` / `is_banned` / `ban(name, reason)` / `unban`','name bans'],['`server.ip_bans()` / `is_ip_banned` / `ban_ip` / `unban_ip`','address bans']]},
+{h3:'Who can use a command'},
+{t:[['`"op"`','ops only (default for `server.command`)'],['`"everyone"`','anyone (default for plugin.yml commands without a permission)'],['`"shop.sell"`','a permission name; `"a;b"` means either one']],cols:['opts.permission','Meaning']},
+{p:'`opts.description`, `opts.usage`, `opts.aliases` and `opts.permission_message` work as in plugin.yml. A handler returning `false` shows the usage. `sender` is the console when typed in the server window.'},
+{note:'Changes made with `server.op`, `ban`, `whitelist_add` and the like go through the server\'s own commands, so they happen on the next tick.'},
+{h:'Permissions',lead:'As PocketMine: each has a default (op, true, false, notop) and children. Giving a parent gives its children; setting a parent to false sets each child to the opposite of its value.'},
+{t:[['`p:has_permission(node)`','plugins\' permissions and the server\'s own (`emberstone.command.time`…)'],['`p:set_permission(node, true/false)`','give or take one for this player; the server\'s own commands follow it'],['`p:unset_permission(node)`','back to the default'],['`p:permissions()`','`{ [node] = true/false }`']]},
+{h:'Player',lead:'Every function on a player. Get one from an event, `server.player(name)` or `server.players()`.'},
+{t:[['`p.name` / `p:online()`','the name / still here?'],['`p:msg(text)`','message (`§` colour codes work)'],['`p:tip(text)` / `p:popup(text [, sub])`','the fading lines above the hotbar'],['`p:display_name()` / `p:set_display_name(text)`','the name their chat lines use'],['`p:pos()`','`x, y, z, yaw, pitch` (y is their feet)'],['`p:world()`','the World they\'re in'],['`p:tp(x, y, z [, yaw, pitch])`','move them; also `p:tp(player)`, `p:tp(mob)`, `p:tp(world, x, y, z)`'],['`p:push(x, y, z)` / `p:knockback(fx, fz [, strength])`','a push, as setMotion / knockBack'],['`p:health()` / `p:set_health(n)`','0–20'],['`p:hurt(n [, cause])` / `p:kill()`','damage the game\'s way (armour counts) / kill'],['`p:fire(seconds)` / `p:on_fire()`','set on fire / burning?'],['`p:effect(id, seconds, level)` / `p:clear_effects()`','1 speed, 3 haste, 5 strength, 8 jump, 10 regeneration, 11 resistance, 12 fire resistance, 14 invisibility…'],['`p:fly(on)` / `p:can_fly()`','allow flying'],['`p:gamemode()` / `p:set_gamemode(m)`','"survival", "creative", "adventure", "spectator" (switches live)'],['`p:give(item, count)`','by name ("diamond") or id'],['`p:hand()`','held item `{ id, count, aux }`'],['`p:held_slot()` / `p:set_held_slot(i)`','hotbar slot 0–8'],['`p:slot(i)` / `p:set_slot(i, item, count, aux)`','inventory slot from 0'],['`p:inventory()`','40 items: 36 slots, then the 4 armour slots'],['`p:armor()` / `p:set_armor(slot, item [, aux])`','`{ helmet, chestplate, leggings, boots }`; item 0 takes it off'],['`p:clear_inventory()`','empty it'],['`p:name_tag(text)`','name above their head'],['`p:hide(other)` / `p:show(other)` / `p:can_see(other)`','hide another player from them'],['`p:skin()` / `p:set_skin(bytes, slim)`','raw 64×32 RGBA skin'],['`p:eid()` / `p:data_byte(i)` / `p:set_data_byte(i, v)`','game entity number and data bytes (0 = flags)'],['`p:send_packet(bytes)`','send a game packet the plugin built'],['`p:spawn_point()` / `p:set_spawn_point(x, y, z [, world])`','their own respawn point, any world; `nil` removes it'],['`p:is_op()` / `p:set_op(on)`','op status'],['`p:ip()`','their address'],['`p:run(line)`','run a command as them'],['`p:kick(reason)`','kick them']]},
+{h:'World',lead:'A loaded world. Get one with `server.world(name)` or `p:world()`.'},
+{t:[['`w.name`','folder name'],['`w:block(x, y, z)`','`id, meta`'],['`w:set_block(x, y, z, id, [meta])`','id or name; far chunks change when they load'],['`w:highest(x, z)`','highest non-air y'],['`w:light(x, y, z [, sky])`','light 0–15'],['`w:sign(x, y, z)` / `w:set_sign(x, y, z, l1, l2, l3, l4)`','read or write a sign'],['`w:signs()` / `w:chests()`','every sign / chest `{ x, y, z }`'],['`w:chest(x, y, z)` / `w:set_chest_slot(x, y, z, slot, item, count, aux)`','27 or 54 items / set one'],['`w:tree(x, y, z, kind)`','grow a tree: 0 oak, 1 spruce, 2 birch, 3 jungle'],['`w:time()` / `w:set_time(t)`','world time'],['`w:stop_time()` / `w:start_time()` / `w:time_stopped()`','freeze the clock; kept after restart'],['`w:spawn()` / `w:set_spawn(x, y, z)`','world spawn'],['`w:players()` / `w:seed()`','players in it / its seed'],['`w:mobs()` / `w:mob(id)`','creatures and things (not players)'],['`w:spawn_mob(kind, x, y, z [, yaw])`','a new Mob, or nil']]},
+{h:'Mob',lead:'The game\'s own creatures: they walk, fight, burn in daylight and drop items the vanilla way.'},
+{chips:['chicken','cow','pig','sheep','wolf','villager','mooshroom','squid','bat','zombie','creeper','skeleton','spider','pigman','slime','enderman','silverfish','cave_spider','ghast','magma_cube','item','tnt','falling_block','arrow','snowball','egg','minecart','boat'].map(x=>[x,0])},
+{t:[['`m.id`, `m.kind`, `m.type`','id, kind name, game type number'],['`m:alive()` / `m:pos()` / `m:world()`','still there? / position / world'],['`m:health()` / `m:set_health(n)` / `m:hurt(n)`','health'],['`m:kill()` / `m:remove()`','dies with drops / gone without'],['`m:tp(x, y, z)` / `m:tp(player)` / `m:tp(world, x, y, z)`','move it, into another world too (its `m.id` changes)'],['`m:name_tag(text)`','name above it']]},
+{h:'Events',lead:'Handlers get the event\'s values, then `ev` (`ev.cancelled`, `ev.cancel()`, `ev.uncancel()`). Returning `false` cancels. The last column is what you can return to change it.'},
+{t:[['`join` / `leave`','player',''],['`login`','name, address (before they join)','`false` or a reason: refuse'],['`chat`','player, message','a string: new message; `{ line = "..." }`: whole line'],['`command`','sender, line','`false` blocks it'],['`interact`','player, block `{x,y,z,id,face}`, item, `"tap_block"` / `"hit_block"` / `"tap_air"`','`false`: no chest opening, no placing'],['`entity_interact`','player, player or Mob, `"attack"` / `"tap"`',''],['`break`','player, `{x,y,z,id,meta,drops}`','`{ drops = { {"diamond",2} } }` (`{}` = nothing)'],['`place`','player, `{x,y,z,id,meta,against,face}`',''],['`touch`','player, `{x,y,z,face}` (starting to break)',''],['`use` / `drop`','player, item',''],['`held`','player, item, slot',''],['`move`','player, from, to `{x,y,z,yaw,pitch}`','`false`: back where they were'],['`damage`','player, amount, cause, attacker','a number: new amount'],['`death`','player, cause, killer','message, or `{ message, keep_inventory = true, drop = false }`'],['`respawn`','player, x, y, z, world','`{ x, y, z [, world] }`'],['`sign`','player, `{x,y,z}`, `{l1..l4}`','4 new lines'],['`gamemode`','player, new mode',''],['`world_change`','player, from, to',''],['`heal`','player, amount','a number'],['`block_update`','`{x,y,z,id,meta}` (sand falling, water flowing)',''],['`world_load` / `world_unload`','World','unload: `false` keeps it'],['`plugin_enable` / `plugin_disable`','plugin info',''],['`tick`','nothing, 20 times a second',''],['`disable`','nothing, on stop or reload','']],cols:['Event','Handler gets','Return to change']},
+{note:'Order: tapping a block fires `interact`, then `place` if the held item places a block. Hitting one fires `interact`, then `touch`. Using an item in the air fires `interact`, then `use`. Handlers run lowest → highest, then `monitor` (which should only watch).'},
+{note:'If a Lua plugin and a PocketMine plugin both change the same event, the PocketMine change wins.',warn:1},
+{h3:'Damage causes (same numbers as PocketMine)'},
+{chips:['0 contact','1 attack','2 projectile','3 suffocation','4 fall','5 fire','6 burning','7 lava','8 drowning','9 block explosion','10 explosion','11 void','12 suicide','13 magic','14 custom'].map(x=>[x,0])},
+{h:'Libraries',lead:'Ready to use, no `require` needed.'},
+{t:[['`json`','`json.encode(t [, pretty])`, `json.decode(text)`, `json.object(t)`, `json.null`'],['`yaml`','`yaml.encode(t)`, `yaml.decode(text)`'],['`base64`','`base64.encode(s)`, `base64.decode(s)`'],['`hash`','`md5`, `sha1`, `sha256`, `sha512`, `crc32`, `hmac(kind, key, msg)`, `random_bytes(n)`, `random_hex(n)`']]},
+{code:`local salt = hash.random_hex(16)
+plugin.data.users[name] = { salt = salt, hash = hash.sha256(salt .. password) }`,tag:'storing a password'},
+{h:'World generators',lead:'A Lua file of its own that runs while the game makes new chunks. It sees only its own file, `math`, `string`, `table`, `utf8` and `random(seed)`.'},
+{code:`-- plugins/Worlds/main.lua
+server.generator("hills", "hills.lua")
+server.command("hills", function(p)
+  local w = server.load_world("hillworld", "hills", 1234)
+  local x, y, z = w:spawn()
+  p:tp(w, x, y, z)
+end)`,tag:'main.lua'},
+{code:`-- plugins/Worlds/hills.lua
+function generate(chunk, cx, cz, seed, options)
+  chunk:fill(7, 0, 0, 0)                      -- bedrock: id, meta, from y, to y
+  local r = random(seed + cx * 7919 + cz)     -- same numbers for the same chunk
+  for x = 0, 15 do
+    for z = 0, 15 do
+      local h = 64 + math.floor(math.sin((cx * 16 + x) / 9) * 4)
+      for y = 1, h - 1 do chunk:set(x, y, z, 1) end
+      chunk:set(x, h, z, 2)
+      if r:next(40) == 1 then chunk:set(x, r:next(5, 20), z, 56) end
+    end
+  end
+end`,tag:'hills.lua'},
+{t:[['`chunk:set(x, y, z, id [, meta])`','x, z 0–15 in the chunk, y 0–127'],['`chunk:get(x, y, z)`','`id, meta`'],['`chunk:fill(id, meta, y_from, y_to)`','fill whole layers'],['`random(seed)`','`r:next()` 0–1, `r:next(n)` 1–n, `r:next(a, b)` a–b']]},
+{note:'A world remembers its generator (`worlds/<name>/generator.txt`), so the plugin must be there when the world loads again.'},
+{h:'Not tested in game yet',lead:'Written and expected to work, but not yet tried with a player.'},
+{t:[['`entity_interact` with `"tap"`','the 0.11.1 game sends nothing when a player taps another player, so it may never fire. `"attack"` works'],['`world_unload` event','written, not tried'],['`notop` permission default','written, not tried'],['/help for a non-op','showing a Lua command they were given the permission for'],['"Your home bed was missing"','the message after a bed was broken']],cols:['What','Note']},
+{h:'Example plugins',lead:'The plugins used to test all of this are in `~/tools/ninecraft/test-plugins`.'},
+{t:[['`LuaBank`','plugin.yml, config, commands, permissions, and an API for other plugins'],['`LuaShop`','sign shop using LuaBank'],['`LuaWorlds`','world generator'],['`luaparity.lua`','`/lp <test>` for each player, world and server function']],cols:['Plugin','Shows']}
+]);
+
+/* ---------- PocketMine tab ---------- */
+render('php',[
+{h:'PocketMine plugins, unchanged',lead:'Emberstone runs plugins written for PocketMine-MP API 1.0–1.12 (the 0.11-era versions). Put them in `plugins/` as a folder or a .phar; they run in a separate PHP process and talk to the game through Emberstone.'},
+{t:[['API versions','1.0 to 1.12. Plugins asking for API 2.0 or newer are skipped with a message'],['PHP','bundled in `bin/` (PHP 8). Old PHP 5 and 7 code is fixed automatically while loading; the plugin\'s files are never changed'],['Loading','each plugin is test-loaded first; a broken one is skipped with the reason and file:line, the rest still load'],['Errors','warnings are shown as `PHP warning: … (file:line)`; the plugin keeps running'],['Classes','573 PocketMine classes: the ones that matter are real, the rest are safe stand-ins so plugins load']],cols:['Topic','How it works']},
+{h:'A minimal plugin',lead:'Exactly as on PocketMine 1.5.'},
+{code:`name: Hello
+main: hello\\Main
+version: 1.0.0
+api: [1.12.0]
+commands:
+  heal:
+    description: Heal yourself
+    permission: hello.heal
+permissions:
+  hello.heal:
+    default: op`,tag:'plugins/Hello/plugin.yml'},
+{code:`<?php
+namespace hello;
+
+use pocketmine\\plugin\\PluginBase;
+use pocketmine\\event\\Listener;
+use pocketmine\\event\\player\\PlayerJoinEvent;
+use pocketmine\\event\\block\\BlockBreakEvent;
+use pocketmine\\command\\Command;
+use pocketmine\\command\\CommandSender;
+use pocketmine\\Player;
+use pocketmine\\item\\Item;
+
+class Main extends PluginBase implements Listener {
+    public function onEnable() {
+        $this->getServer()->getPluginManager()->registerEvents($this, $this);
+    }
+    public function onJoin(PlayerJoinEvent $e) {
+        $e->getPlayer()->sendMessage("Welcome, " . $e->getPlayer()->getName() . "!");
+    }
+    public function onBreak(BlockBreakEvent $e) {
+        if ($e->getBlock()->getId() === 1) {                  // stone
+            $e->setDrops([Item::get(Item::DIAMOND, 0, 1)]);   // drops a diamond instead
+        }
+    }
+    public function onCommand(CommandSender $s, Command $c, $label, array $args) {
+        if ($s instanceof Player) { $s->setHealth(20); $s->sendMessage("Healed"); }
+        return true;
+    }
+}`,tag:'plugins/Hello/src/hello/Main.php'},
+{h:'Server',lead:'`$this->getServer()` or `Server::getInstance()`.'},
+{t:[['`getOnlinePlayers()` / `getPlayer($name)` / `getPlayerExact($name)` / `matchPlayer($part)`','find players'],['`getOfflinePlayer($name)`','a player who may be offline'],['`broadcastMessage($text)` / `broadcastTip` / `broadcastPopup`','message everyone'],['`dispatchCommand($sender, $line)`','run a command'],['`getDefaultLevel()` / `getLevelByName($n)` / `getLevels()`','worlds'],['`loadLevel($n)` / `generateLevel($n, $seed, $generator, $options)` / `unloadLevel($level)`','load, create (any registered generator, or void) and close worlds'],['`isLevelLoaded($n)` / `isLevelGenerated($n)`','checks'],['`getConfigString` / `getConfigInt` / `getConfigBoolean`','read server.properties'],['`setConfigString` / `setConfigInt` / `setConfigBool`','change and save; pvp, difficulty, white-list and others apply at once'],['`isOp` / `addOp` / `removeOp` / `getOPs()`','ops'],['`hasWhitelist()` / `isWhitelisted` / `addWhitelist` / `removeWhitelist`','white-list'],['`getNameBans()` / `getIPBans()`','ban lists (addBan, remove, isBanned…)'],['`getScheduler()` / `getPluginManager()` / `getCommandMap()`','the usual managers'],['`getName()` / `getVersion()` / `getApiVersion()` / `getMotd()` / `getPort()` / `getMaxPlayers()`','server details'],['`getDifficulty()` / `getGamemode()` / `getForceGamemode()`','game settings'],['`getTicksPerSecond()` / `getTick()` / `getTickUsage()`','performance'],['`getNetwork()->setName($motd)`','change the name in players\' world lists live'],['`broadcastPacket($players, $packet)`','send a packet to many players']]},
+{h:'Player',lead:'Everything on `pocketmine\\Player` that works in game.'},
+{t:[['`sendMessage` / `sendTip` / `sendPopup` / `sendTranslation`','messages'],['`getName()` / `getDisplayName()` / `setDisplayName()` / `setNameTag()`','names'],['`getUniqueId()` / `getRawUniqueId()`','a UUID made from the name (0.11 has no accounts)'],['`getAddress()` / `getPort()` / `getPing()`','connection'],['`teleport($pos [, $yaw, $pitch])`','also a Position in another level'],['`setPositionAndRotation` / `setRotation` / `getDirectionVector()`','facing'],['`getSpawn()` / `setSpawn($pos)`','own respawn point, any world, kept after restart'],['`getGamemode()` / `setGamemode($m)`','switches live, no rejoin'],['`getAllowFlight()` / `setAllowFlight($on)`','flying'],['`getHealth()` / `setHealth()` / `heal()` / `attack($dmg, $event)` / `kill()`','health and damage'],['`setOnFire($s)` / `extinguish()` / `isOnFire()`','fire'],['`addEffect` / `removeEffect` / `removeAllEffects` / `getEffects()`','effects'],['`knockBack(...)` / `setMotion($v)`','push them'],['`hidePlayer($p)` / `showPlayer($p)` / `canSee($p)`','hide players'],['`getInventory()`','items, armour, held slot (see Inventory)'],['`hasPermission` / `addAttachment` / `isOp` / `setOp`','permissions (PurePerms works)'],['`isBanned` / `setBanned` / `isWhitelisted` / `setWhitelisted`','access'],['`getSkinData()` / `setSkin($data, $slim)`','skins'],['`getDataFlag` / `setDataFlag` / `getDataProperty` / `setDataProperty`','entity data'],['`dataPacket($pk)` / `directDataPacket($pk)`','send a packet'],['`kick($reason)` / `close(...)`','remove them'],['`getTargetBlock($max)` / `getLineOfSight($max)`','what they look at'],['`isSneaking()` / `isOnGround()` / `isSleeping()`','state']]},
+{h3:'Inventory'},
+{t:[['`getItemInHand()` / `setItemInHand($item)`','held item'],['`getItem($i)` / `setItem($i, $item)` / `addItem(...)` / `removeItem(...)`','slots'],['`contains($item)` / `all($item)` / `first($item)`','search'],['`getContents()` / `setContents($items)` / `clearAll()`','everything'],['`getHelmet()` … `setBoots()` / `getArmorContents()`','armour'],['`getHeldItemIndex()` / `getHotbarSlotIndex($i)`','hotbar'],['`sendContents($p)` / `sendArmorContents($p)`','resend to the player'],['Chest `getInventory()`','read and change chest contents; the open screen updates at once']]},
+{h:'Level (world)',lead:'`$player->getLevel()` or `$server->getLevelByName($name)`.'},
+{t:[['`getBlock($pos)` / `setBlock($pos, $block)` / `setBlockIdAt` / `setBlockDataAt`','blocks; far chunks change when they load'],['`getBlockIdAt` / `getBlockDataAt` / `getHighestBlockAt($x, $z)`','read blocks'],['`getBlockLightAt` / `getBlockSkyLightAt`','light'],['`getTile($pos)` / `getTiles()`','signs and chests'],['`getTime()` / `setTime($t)` / `stopTime()` / `startTime()`','time; stopping is kept after restart'],['`getSpawnLocation()` / `setSpawnLocation($pos)` / `getSafeSpawn()`','spawn'],['`getPlayers()` / `getEntities()` / `getEntity($id)` / `getNearbyEntities($bb)`','who\'s there'],['`addParticle($p)` / `addSound($s)`','effects (FloatingTextParticle works)'],['`getChunk` / `isChunkLoaded` / `loadChunk`','chunks'],['`getName()` / `getFolderName()` / `getSeed()` / `save()` / `unload()`','the world itself']]},
+{h:'Entity and mobs',lead:'Real game mobs: `Entity::createEntity("Zombie", $chunk, $nbt)` then `spawnToAll()`.'},
+{t:[['`createEntity($type, $chunk, $nbt)`','make a creature: any of the 0.11 mobs and things'],['`getHealth` / `setHealth` / `attack` / `kill` / `close()`','health, damage, remove'],['`teleport($pos)`','also into another level'],['`setMotion` / `setOnFire` / `extinguish`','movement, fire'],['`setNameTag` / `setNameTagVisible`','name above it'],['`getLevel()` / `getPosition()` / `getId()`','where and who'],['`spawnTo($p)` / `despawnFrom($p)`','show or hide for one player']]},
+{h:'Events that fire',lead:'Register with `registerEvents($listener, $plugin)`. Priorities and `@ignoreCancelled` work as in PocketMine. Highlighted events are raised by the server; the rest exist so plugins load, but never fire.'},
+{chips:[['PlayerPreLoginEvent',1],['PlayerLoginEvent',1],['PlayerJoinEvent',1],['PlayerQuitEvent',1],['PlayerChatEvent',1],['PlayerCommandPreprocessEvent',1],['PlayerInteractEvent',1],['PlayerMoveEvent',1],['PlayerDeathEvent',1],['PlayerRespawnEvent',1],['PlayerDropItemEvent',1],['PlayerItemHeldEvent',1],['PlayerGameModeChangeEvent',1],['BlockBreakEvent',1],['BlockPlaceEvent',1],['BlockUpdateEvent',1],['SignChangeEvent',1],['EntityDamageEvent',1],['EntityDamageByEntityEvent',1],['EntityRegainHealthEvent',1],['EntityLevelChangeEvent',1],['InventoryTransactionEvent',1],['LevelInitEvent',1],['LevelLoadEvent',1],['LevelUnloadEvent',1],['DataPacketReceiveEvent',1],['ServerCommandEvent',1],['PluginEnableEvent',1],['PluginDisableEvent',1],['PlayerKickEvent',0],['PlayerBedEnterEvent',0],['PlayerItemConsumeEvent',0],['PlayerToggleSneakEvent',0],['PlayerToggleSprintEvent',0],['PlayerBucketFillEvent',0],['EntitySpawnEvent',0],['EntityExplodeEvent',0],['ExplosionPrimeEvent',0],['ProjectileLaunchEvent',0],['BlockGrowEvent',0],['LeavesDecayEvent',0],['ChunkLoadEvent',0],['DataPacketSendEvent',0]]},
+{h3:'What events can change'},
+{t:[['PlayerChatEvent','`setMessage`, `setFormat`, `setRecipients`, cancel'],['PlayerLoginEvent / PreLogin','cancel with `setKickMessage`'],['PlayerMoveEvent','cancel: back where they were'],['PlayerInteractEvent','cancel: no chest opening, no placing'],['BlockBreakEvent','`getDrops()` is the game\'s real list; `setDrops([...])` drops those instead'],['PlayerRespawnEvent','`setRespawnPosition($pos)`, any world'],['PlayerDeathEvent','`setDeathMessage`, `setKeepInventory`, `setDrops`'],['EntityDamageEvent','`setDamage`, cancel, `getCause`, `getDamager` (by entity)'],['EntityRegainHealthEvent','`setAmount`'],['SignChangeEvent','`setLine($i, $text)`'],['PlayerCommandPreprocessEvent','`setMessage`, cancel']],cols:['Event','Change']},
+{h:'Scheduler',lead:'Ticks are 1/20 of a second, as on PocketMine.'},
+{t:[['`scheduleDelayedTask($task, $ticks)`','run once later'],['`scheduleRepeatingTask($task, $period)`','run every N ticks'],['`scheduleDelayedRepeatingTask($task, $delay, $period)`','both'],['`scheduleAsyncTask($task)`','run later on the next ticks (one at a time, in order)'],['`cancelTask($id)` / `cancelTasks($plugin)`','stop']]},
+{code:`use pocketmine\\scheduler\\PluginTask;
+
+class Tick extends PluginTask {
+    public function onRun($currentTick) {
+        $this->getOwner()->getServer()->broadcastTip("Hello every 5 seconds");
+    }
+}
+// in onEnable():
+$this->getServer()->getScheduler()->scheduleRepeatingTask(new Tick($this), 100);`,tag:'a repeating task'},
+{h:'Plugin base, config and files'},
+{t:[['`getDataFolder()`','`plugins/<Name>/` with a trailing slash'],['`getConfig()` / `saveConfig()` / `saveDefaultConfig()` / `reloadConfig()`','config.yml'],['`getResource($f)` / `saveResource($f, $replace)`','shipped files'],['`getLogger()->info()` / `warning()` / `error()`','to the server window'],['`getCommand($name)`','a plugin.yml command'],['`new Config($file, Config::YAML)`','YAML, JSON, properties, lists'],['`getServer()->getPluginManager()->getPlugin($n)`','other PHP plugins']]},
+{h:'Packets, particles and extras',lead:'Things PocketMine plugins often reach for, all working on 0.11.1 clients.'},
+{t:[['Packets','35 game packets plugins can build and send, encoded exactly like PocketMine 1.5 (AddPlayer, SetEntityMotion, UpdateBlock, Explode, LevelEvent…)'],['Floating text','`FloatingTextParticle` shows text in the world (used by FloatChat and NPC plugins)'],['Particles and sounds','the game\'s own ids'],['Transfer','send a player to another server (FastTransfer works)'],['World generators','plugin generators feed real game chunks (MyPlot, NotSoFlat, GenWorker)'],['Signs and chests','read, write, create tiles']],cols:['Feature','Notes']},
+{h:'Limits of 0.11.1',lead:'Things the 0.11.1 game itself can\'t show. A future Emberstone mod for the Ninecraft game client is planned to lift these.'},
+{t:[['Custom item names','`setCustomName` is stored but players see the normal name'],['More than 10 hearts','health counts on the server, the bar shows 10'],['Furnace contents','not yet open to plugins'],['TileEntityData packet','not yet encoded'],['`setHeldItemIndex`','server side only (as PocketMine 1.x); check plugins that use it'],['Player accounts','0.11 has none: anyone can type any name. Use an auth plugin (SimpleAuth works) or the white-list']],cols:['What','Status']},
+{h:'Not tested in game yet'},
+{t:[['Moving a mob to another level','works from Lua; the PHP `Entity::teleport` path is written but not tried'],['`setHeldItemIndex`','sends a packet that mixed up the hotbar when sent from Lua; check with a plugin that uses it'],['"Your home bed was missing"','the message after a bed was broken']],cols:['What','Note']},
+{h:'Class reference',lead:'Every class the PocketMine layer has, read straight from its code: 573 classes. Open one to see its methods. Search finds class and method names. Marked methods are stand-ins that do nothing yet; events marked "never fires" exist only so plugins load.'},
+{p:'Loading the class list…'},
+{note:'Tested in game with 35 real plugins (32 fully working), including EconomyAPI, EconomyLand, EconomyShop, SimpleAuth, PurePerms, PureChat, MyPlot, ChestLocker, TNTRun, KXNPC, Mobsters, iZone, SkyBlock and mcg76 CTF. A few others fail because of bugs in the plugins themselves (they fail on PocketMine too).'}
+]);
+
+/* ---------- class reference + IDs (from api.json, made by gen.py) ---------- */
+const pretty=n=>{const t=n.toLowerCase().replace(/_/g,' ');return t[0].toUpperCase()+t.slice(1)};
+const classRef=d=>{
+ const by={};d.classes.forEach(c=>(by[c.ns]=by[c.ns]||[]).push(c));
+ const html=Object.keys(by).sort((a,b)=>(/\\(block|item)$/.test(a)-/\\(block|item)$/.test(b))||a.localeCompare(b)).map(ns=>`<div class="nsg"><h4 class="ns">${esc(ns)}</h4>${by[ns].map(c=>{
+  const ev=c.f===1?' · <span class="fire">fires</span>':c.f===0?' · <span class="nof">never fires</span>':'';
+  return `<details class="cls"><summary><b>${esc(c.c)}</b><small>${esc(c.k)}${c.e?' · extends '+esc(c.e):''} · ${c.m.length} method${c.m.length==1?'':'s'}${ev}</small></summary>${c.m.length?`<ul>${c.m.map(m=>`<li>${m.s?'static ':''}${esc(m.n)}(${esc(m.a)})${m.x?'<i>stand-in</i>':''}</li>`).join('')}</ul>`:''}</details>`}).join('')}</div>`).join('');
+ const h=document.getElementById('php-class-reference');let n=h.nextElementSibling.nextElementSibling;
+ n.outerHTML=`<div id="classref">${html}</div>`;
+};
+const refTab=d=>{
+ const items=d.items.filter(i=>i[1]>=256);
+ const colors=[['0','black','#000'],['1','dark blue','#00a'],['2','dark green','#0a0'],['3','dark aqua','#0aa'],['4','dark red','#a00'],['5','dark purple','#a0a'],['6','gold','#fa0'],['7','gray','#aaa'],['8','dark gray','#555'],['9','blue','#55f'],['a','green','#5f5'],['b','aqua','#5ff'],['c','red','#f55'],['d','light purple','#f5f'],['e','yellow','#ff5'],['f','white','#fff']];
+ render('ref',[
+ {h:'Colour codes',lead:'Put `§` and a code in any message, sign or name tag. PHP: `TextFormat::RED`. Lua: write `"§c"`.'},
+ {raw:`<div class="chips">${colors.map(c=>`<span><i class="sw" style="background:${c[2]}"></i>§${c[0]} ${c[1]}</span>`).join('')}<span>§l bold</span><span>§o italic</span><span>§n underline</span><span>§m strikethrough</span><span>§k obfuscated</span><span>§r reset</span></div>`},
+ {h:'Packets',lead:`All ${d.packets.length} packets of 0.11.1. ${d.packets.filter(p=>p[2]).length} can be built and sent by plugins (PHP: \`$player->dataPacket($pk)\`; Lua: \`p:send_packet(bytes)\` with the id byte first). The rest only come from the game to the server.`},
+ {t:d.packets.map(p=>['`'+p[0]+'`',p[1]==null?'':'0x'+p[1].toString(16)+' ('+p[1]+')',p[2]?'yes':'no (game → server only)']),cols:['Packet','Id','Plugins can send']},
+ {h:'Effects',lead:'PHP: `Effect::getEffect(Effect::SPEED)`. Lua: `p:effect(id, seconds, level)`.'},
+ {t:d.effects.map(e=>['`'+e[1]+'`',pretty(e[0])]),cols:['Id','Effect']},
+ {h:'Particles and sounds',lead:'PHP: `$level->addParticle(new HeartParticle($pos))`, `$level->addSound(new ClickSound($pos))`.'},
+ {chips:d.particles.map(x=>[x,0])},{chips:d.sounds.map(x=>[x,0])},
+ {h:'Damage causes and game modes'},
+ {chips:['0 contact','1 attack','2 projectile','3 suffocation','4 fall','5 fire','6 burning','7 lava','8 drowning','9 block explosion','10 explosion','11 void','12 suicide','13 magic','14 custom'].map(x=>[x,0])},
+ {chips:['0 survival','1 creative','2 adventure','3 spectator'].map(x=>[x,0])},
+ {h:'Block ids',lead:`${d.blocks.length} blocks. PHP: \`Block::get(Block::STONE)\`. Lua: an id or a name ("stone").`},
+ {t:d.blocks.map(b=>['`'+b[1]+'`',pretty(b[0]),'`'+b[0]+'`']),cols:['Id','Block','Constant']},
+ {h:'Item ids',lead:`${items.length} items (blocks are items too, with the ids above). PHP: \`Item::get(Item::DIAMOND, 0, 5)\`. Lua: \`p:give("diamond", 5)\`.`},
+ {t:items.map(b=>['`'+b[1]+'`',pretty(b[0]),'`'+b[0]+'`']),cols:['Id','Item','Constant']}
+ ]);
+};
+fetch('api.json').then(r=>r.json()).then(d=>{classRef(d);refTab(d);filter();}).catch(()=>{document.getElementById('refload').textContent='The tables could not load. Reload the page to try again.';});
+
+/* ---------- tabs, search, copy ---------- */
+const views=['start','lua','php','ref'];
+const q=document.getElementById('q'),jump=document.getElementById('jump'),empty=document.getElementById('empty');
+const show=()=>{
+ const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'start';
+ views.forEach(x=>document.getElementById('v-'+x).classList.toggle('on',x===v));
+ document.querySelectorAll('.tabrow a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const hs=[...document.querySelectorAll('#v-'+v+' h2')];
+ jump.innerHTML=hs.map(h=>`<a href="#${v}" data-to="${h.id}">${esc(h.dataset.j||h.textContent)}</a>`).join('');
+ q.value='';filter();
+};
+const filter=()=>{
+ const t=q.value.trim().toLowerCase(),sec=document.querySelector('section.v.on');let hits=0;
+ sec.querySelectorAll('tbody tr').forEach(r=>{const ok=!t||r.textContent.toLowerCase().includes(t);r.hidden=!ok;if(ok&&t)hits++;});
+ sec.querySelectorAll('.tw').forEach(w=>w.hidden=!!t&&![...w.querySelectorAll('tbody tr')].some(r=>!r.hidden));
+ sec.querySelectorAll('.cb,.chips,.note,p,.steps,.grid,.cmp,h3').forEach(e=>e.hidden=!!t&&!e.textContent.toLowerCase().includes(t));
+ sec.querySelectorAll('details.cls').forEach(e=>{const ok=!t||e.textContent.toLowerCase().includes(t);e.hidden=!ok;e.open=!!t&&ok&&!e.querySelector('summary').textContent.toLowerCase().includes(t);if(ok&&t)hits++;});
+ sec.querySelectorAll('.nsg').forEach(g=>g.hidden=!!t&&![...g.querySelectorAll('details')].some(x=>!x.hidden));
+ empty.style.display=t&&!hits&&![...sec.querySelectorAll('.cb,.chips,.note')].some(e=>!e.hidden)?'block':'none';
+};
+q.addEventListener('input',filter);
+jump.addEventListener('click',e=>{const a=e.target.closest('a[data-to]');if(!a)return;e.preventDefault();q.value='';filter();document.getElementById(a.dataset.to).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+document.addEventListener('click',async e=>{const b=e.target.closest('.cb button');if(!b)return;
+ try{await navigator.clipboard.writeText(b.parentNode.querySelector('pre').textContent);b.textContent='Copied';}catch(_){b.textContent='Select and copy';}
+ setTimeout(()=>b.textContent='Copy',1600);});
+window.addEventListener('hashchange',show);
+show();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+PocketMine (PHP) plugins need PHP 8 for Windows. Everything else works without it.
+
+1. Download PHP 8.5 for Windows, "VS17 x64 Non Thread Safe", the Zip:
+   https://windows.php.net/download/
+2. Unzip everything from it into this folder (bin\php\), next to this file.
+   Keep the php.ini that is already here: it turns on the modules plugins use.
+3. PHP needs Microsoft's Visual C++ Redistributable (most PCs already have it):
+   https://aka.ms/vs/17/release/vc_redist.x64.exe
+4. Start the server again.
+
+PHP is made by The PHP Group (https://www.php.net), under the PHP License.
